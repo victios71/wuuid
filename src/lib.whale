@@ -1,0 +1,40 @@
+// wuuid 1.0 · idforge
+fn wuuid_info() ptr { return "wuuid 1.0 · idforge"; }
+
+fn wuuid_hex_digit(n: i64) ptr {
+  var h: ptr = "0123456789abcdef";
+  return slice(h, n % 16, 1);
+}
+
+fn wuuid_u16_hex(n: i64) ptr {
+  var x: i64 = n;
+  if (x < 0) { x = 0 - x; }
+  var out: ptr = "";
+  var i: i64 = 0;
+  while (i < 4) {
+    out = concat(wuuid_hex_digit(x), out);
+    x = x / 16;
+    i = i + 1;
+  }
+  return out;
+}
+
+fn wuuid_new() ptr {
+  var t: i64 = time_ms();
+  var c: i64 = kv_incr("wuuid:seq", 1);
+  var a: ptr = wuuid_u16_hex(t);
+  var b: ptr = wuuid_u16_hex(t / 65536);
+  var d: ptr = wuuid_u16_hex(c);
+  var e: ptr = wuuid_u16_hex(t / 17 + c * 3);
+  return concat(concat(concat(concat(concat(concat(a, "-"), b), "-"), d), "-"), e);
+}
+
+fn wuuid_request_id() ptr {
+  return concat("req_", wuuid_new());
+}
+
+fn wuuid_short() ptr {
+  var t: i64 = time_ms();
+  var c: i64 = kv_incr("wuuid:seq", 1);
+  return concat(wuuid_u16_hex(t), wuuid_u16_hex(c));
+}
